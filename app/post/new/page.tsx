@@ -49,7 +49,6 @@ export default function NewPostPage() {
         body: JSON.stringify({ title, body, ...lifetime }),
       });
       if (res.status === 403) throw new Error("This wallet is not bound or the signature failed. Verify first.");
-      if (res.status === 429) throw new Error("Slow down. The limit is 5 posts per day.");
       if (!res.ok) throw new Error("Could not publish. Try again.");
       const data = (await res.json()) as { entityKey: string };
       router.push(`/post/${data.entityKey}`);

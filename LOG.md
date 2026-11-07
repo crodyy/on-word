@@ -404,3 +404,8 @@
 - What: User said "push it". Pushed 5e97d7e to origin master: 8cc6444..5e97d7e Done (carries c075530 log + 5e97d7e T-035 demo access).
 - Evidence: push porcelain output.
 - Needs: user sets DEMO_OPEN_ACCESS=true in Vercel env + redeploys, then retests.
+
+## 2026-11-07 08:45 IST | Backend B | post-rate-limit-removed | DONE
+- What: Post rate limit removed at user direction (was 5/day, 429 on 6th). POST /api/posts no longer checks/records quota; client 429 copy removed; route test 429 case deleted with its helpers. Comments keep their own 5/day throttle. Contract deviation vs PROMPT.md (5/day), AGENTS.md, and T-008/T-018.
+- Evidence: `vitest run` 82/82 across 12 files, `tsc` clean, `npm run build` compiled successfully (verified 2026-11-07 08:45 IST).
+- Needs: user approval to push (63a6b1d plus this commit).

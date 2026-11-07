@@ -2,10 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { privateKeyToAccount } from "viem/accounts";
-import { authMessage, issueChallenge } from "../lib/auth/challenge";
 import { createRegistryStore } from "../lib/registry/store";
-import { checkAndRecord } from "../lib/arkiv/rateLimit";
 
 const WALLET = "0xabc12300000000000000000000000000000000de";
 const NULLIFIER = "0x" + "c3".repeat(32);
@@ -15,17 +12,11 @@ const NULLIFIER = "0x" + "c3".repeat(32);
 // per-test dirs.
 describe("POST /api/posts", () => {
   let dir: string;
-  let ratePath = "";
-  let noncePath = "";
-  let counter = 0;
 
   beforeAll(async () => {
     dir = mkdtempSync(join(tmpdir(), "posts-route-test-"));
     process.env.REGISTRY_PATH = join(dir, "registry.json");
-    process.env.RATELIMIT_PATH = join(dir, "ratelimit.json");
     process.env.NONCE_PATH = join(dir, "nonces.json");
-    ratePath = process.env.RATELIMIT_PATH;
-    noncePath = process.env.NONCE_PATH;
     const store = createRegistryStore(process.env.REGISTRY_PATH);
     await store.register({ nullifier: NULLIFIER, wallet: WALLET });
   });
@@ -33,7 +24,6 @@ describe("POST /api/posts", () => {
   afterAll(() => {
     rmSync(dir, { recursive: true, force: true });
     delete process.env.REGISTRY_PATH;
-    delete process.env.RATELIMIT_PATH;
     delete process.env.NONCE_PATH;
   });
 
@@ -56,24 +46,6 @@ describe("POST /api/posts", () => {
         body: JSON.stringify(body),
       }) as never,
     );
-  }
-
-  // Fresh wallet with a known key, registered in the store.
-  async function freshWallet() {
-    counter += 1;
-    const account = privateKeyToAccount(`0x${counter.toString(16).padStart(64, "0")}`);
-    const store = createRegistryStore(process.env.REGISTRY_PATH!);
-    await store.register({
-      nullifier: `0x${(0xf0 + counter).toString(16).padStart(64, "0")}`,
-      wallet: account.address,
-    });
-    return account;
-  }
-
-  async function sign(account: { address: string; signMessage: (a: { message: string }) => Promise<`0x${string}`> }) {
-    const { nonce } = await issueChallenge(account.address, { path: noncePath });
-    const signature = await account.signMessage({ message: authMessage(account.address, nonce) });
-    return { nonce, signature };
   }
 
   it("rejects missing wallet with 403", async () => {
@@ -103,15 +75,5 @@ describe("POST /api/posts", () => {
   it("rejects a bound wallet without a signature with 403", async () => {
     const res = await post(WALLET, { title: "t", body: "b", days: 1 });
     expect(res.status).toBe(403);
-  });
-
-  it("returns 429 on the 6th post", async () => {
-    const account = await freshWallet();
-    for (let i = 0; i < 5; i++) {
-      await checkAndRecord(account.address.toLowerCase(), { path: ratePath });
-    }
-    const res = await post(account.address, { title: "t", body: "b", days: 1 }, await sign(account));
-    expect(res.status).toBe(429);
-    expect(await res.json()).toEqual({ error: "rate-limited" });
   });
 });

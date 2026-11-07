@@ -399,3 +399,8 @@
 - What: Full-code review pass at user request (low on time, login friction). (1) Feed empty root causes: allowlist hides everything when the prod registry is empty (KV missing or fresh), 1-hour test posts expire fast, and one malformed cache row could previously 500 the whole feed. splitFeed now takes a null allowlist, skips malformed rows, and all four read/write paths honor DEMO_OPEN_ACCESS. (2) TEMP-DEMO bypass: DEMO_OPEN_ACCESS=true removes the World ID binding requirement (writes still need a fresh wallet signature, still rate-limited; reads show all sponsor posts; signup offers wallet-only continue). Cross-lane work done at direct user instruction. New tests: 2 feed (null allowlist, malformed rows) + 3 demo-access (signed OK, bad signature, bad wallet).
 - Evidence: `vitest run` 83/83 across 12 files, `tsc` clean, `npm run build` green (verified 2026-11-07 08:00 IST).
 - Needs: user sets DEMO_OPEN_ACCESS=true in Vercel env + redeploys, then retests feed/posting with wallet-only signup. Still open: KV linkage confirmation, friend-409 log reason. REMOVE the flag before any real launch.
+
+## 2026-11-07 08:05 IST | Orchestrator | push | DECISION (push approved)
+- What: User said "push it". Pushed 5e97d7e to origin master: 8cc6444..5e97d7e Done (carries c075530 log + 5e97d7e T-035 demo access).
+- Evidence: push porcelain output.
+- Needs: user sets DEMO_OPEN_ACCESS=true in Vercel env + redeploys, then retests.

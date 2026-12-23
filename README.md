@@ -1,4 +1,8 @@
-# On-Word
+<p align="center">
+  <img src="public/logo-mono.png" width="120" alt="On-Word lotus logo" />
+</p>
+
+<h1 align="center">On-Word</h1>
 
 > **One verified human, one locked wallet.** A human-only forum where every post and comment lives on Arkiv (a wallet-owned on-chain database on the Rabdi testnet) with a paid, protocol-enforced lifetime. Web3 stays behind a Web2-feel interface: no RPC URLs, no gas prompts, no private keys for users to manage.
 
